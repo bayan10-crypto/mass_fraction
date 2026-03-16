@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Еріген заттың массалық үлесі</title>
+  <style>
+    :root {
+      --bg:#eef4ff;
+      --card:#ffffff;
+      --ink:#1f3352;
+      --muted:#61728f;
+      --line:#d8e3f3;
+      --brand:#2563eb;
+      --brand2:#7c3aed;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --soft:#f8fbff;
+      --shadow:0 14px 32px rgba(24,42,74,.10);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#edf4ff 0%,#f9fbff 100%);
+    }
+    .wrap{width:min(1200px,94%);margin:0 auto;padding:20px 0 40px}
+    .hero{
+      background:linear-gradient(135deg,#dbeafe,#f3e8ff);
+      border:1px solid var(--line);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:24px;
+      margin-bottom:18px;
+    }
+    h1,h2,h3,h4,p{margin-top:0}
+    .sub{color:var(--muted)}
+    .nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .nav button,.btn,.race-btn{
+      border:none;cursor:pointer;font-weight:700;border-radius:14px;
+      padding:12px 16px;background:#173a76;color:#fff;box-shadow:var(--shadow);
+    }
+    .nav button.active{background:linear-gradient(90deg,var(--brand),var(--brand2))}
+    .page{display:none}
+    .page.active{display:block}
+    .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    .card{
+      background:var(--card);border:1px solid var(--line);
+      border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;
+    }
+    .carousel-stage{background:#0f172a;border-radius:18px;padding:12px;min-height:340px}
+    .carousel-stage img{width:100%;display:block;border-radius:10px;background:#fff}
+    .controls{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}
+    .controls button{border:none;padding:10px 14px;border-radius:12px;background:#1d4ed8;color:#fff;cursor:pointer;font-weight:700}
+    .thumb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;max-height:320px;overflow:auto}
+    .thumb{width:100%;border:2px solid #d6e2f5;border-radius:12px;cursor:pointer;background:#fff;display:block}
+    .thumb.active{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+    .info-item,.test-q,.match-box,.race-box{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eaf1ff;color:#274783;font-size:13px;font-weight:700;margin:4px 6px 4px 0}
+    .option{display:block;padding:11px 12px;border:1px solid var(--line);border-radius:14px;margin:9px 0;background:#fff;cursor:pointer}
+    .summary{margin-top:14px;background:#f8fbff;border:1px solid var(--line);border-radius:18px;padding:16px}
+    .progress{width:100%;height:12px;background:#e8eef9;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:16px}
+    .bar{width:0%;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:.25s ease}
+    .drag-bank,.drop-list{display:grid;gap:10px}
+    .drag-item{padding:11px 12px;background:#e9efff;border:1px solid #bdd0f0;border-radius:14px;cursor:grab}
+    .drop-zone{min-height:56px;border:2px dashed #9fb6da;border-radius:16px;padding:10px;background:#fff;margin-top:10px}
+    .tag-ok{color:var(--good);font-weight:700}
+    .tag-bad{color:var(--bad);font-weight:700}
+    .race-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    .race-track{position:relative;height:140px;border-radius:20px;background:linear-gradient(180deg,#fff,#f5f8ff);border:2px solid var(--line);overflow:hidden}
+    .track-line{position:absolute;left:0;right:0;height:2px;background:#dbe5f4}
+    .track-line.t1{top:46px}
+    .track-line.t2{top:92px}
+    .horse{position:absolute;left:12px;font-size:42px;transition:left .35s ease}
+    .horse.a{top:20px}
+    .horse.b{top:66px}
+    .finish{position:absolute;right:30px;top:0;bottom:0;width:8px;background:repeating-linear-gradient(180deg,#111 0 12px,#fff 12px 24px)}
+    .race-answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .race-answer{min-height:76px;border-radius:16px;color:#fff;font-size:16px;padding:12px;text-align:center}
+    .c1{background:#7c3aed} .c2{background:#ec4899} .c3{background:#16a34a} .c4{background:#f59e0b;color:#3c2a00}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .mini{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+    .mini .num{font-size:30px;font-weight:800;color:#173a76}
+    @media(max-width:950px){
+      .grid-2,.race-layout{grid-template-columns:1fr}
+      .race-answers{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Еріген заттың массалық үлесі</h1>
+      <p class="sub">Интерактивті HTML сайт: презентация каруселі, теориялық ақпарат, drag & drop сәйкестендіру, күрделі тест және топтық бәйге.</p>
+      <div class="nav">
+        <button class="tab-btn active" onclick="showPage('page1', this)">1-бет: Теория және презентация</button>
+        <button class="tab-btn" onclick="showPage('page2', this)">2-бет: Сәйкестендіру</button>
+        <button class="tab-btn" onclick="showPage('page3', this)">3-бет: Күрделі тест</button>
+        <button class="tab-btn" onclick="showPage('page4', this)">4-бет: Бәйге</button>
+      </div>
+    </section>
+
+    <section id="page1" class="page active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Презентация фото карусель</h2>
+          <p class="sub">Жіберілген презентация слайдтары сурет түрінде ашылады.</p>
+          <div class="carousel-stage">
+            <img id="mainSlide" src="slides/slide-1.png" alt="Слайд">
+          </div>
+          <div class="controls">
+            <button onclick="prevSlide()">← Алдыңғы</button>
+            <strong id="slideTitle" style="color:#173a76;">Слайд 1 / 7</strong>
+            <button onclick="nextSlide()">Келесі →</button>
+          </div>
+          <div class="thumb-grid">
+            <img src="slides/slide-1.png" class="thumb" onclick="showSlide(0)" alt="Слайд 1">
+<img src="slides/slide-2.png" class="thumb" onclick="showSlide(1)" alt="Слайд 2">
+<img src="slides/slide-3.png" class="thumb" onclick="showSlide(2)" alt="Слайд 3">
+<img src="slides/slide-4.png" class="thumb" onclick="showSlide(3)" alt="Слайд 4">
+<img src="slides/slide-5.png" class="thumb" onclick="showSlide(4)" alt="Слайд 5">
+<img src="slides/slide-6.png" class="thumb" onclick="showSlide(5)" alt="Слайд 6">
+<img src="slides/slide-7.png" class="thumb" onclick="showSlide(6)" alt="Слайд 7">
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Қосымша теориялық ақпарат</h2>
+          <div class="info-item">
+            <h3>Массалық үлес деген не?</h3>
+            <p>Еріген заттың массалық үлесі — ерітіндідегі еріген зат массасының бүкіл ерітінді массасына қатынасы. Ол көбіне пайызбен көрсетіледі.</p>
+            <span class="pill">ω = m(еріген зат) / m(ерітінді) × 100%</span>
+          </div>
+          <div class="info-item">
+            <h3>Ерітінді массасы</h3>
+            <p>Ерітіндінің жалпы массасы еріген зат массасы мен еріткіш массасының қосындысына тең:</p>
+            <span class="pill">m(ерітінді) = m(зат) + m(су)</span>
+          </div>
+          <div class="info-item">
+            <h3>Есептеудің негізгі түрлері</h3>
+            <p>Бұл тақырыпта әдетте 3 түрлі есеп кездеседі: массалық үлесті табу, еріген заттың массасын табу, ерітіндінің жалпы массасын табу.</p>
+            <span class="pill">m(зат) = ω × m(ерітінді) / 100%</span>
+            <span class="pill">m(ерітінді) = m(зат) × 100% / ω</span>
+          </div>
+          <div class="info-item">
+            <h3>Өмірдегі қолданылуы</h3>
+            <p>Сүттің майлылығы, дәрідегі белсенді зат пайызы, тұрмыстық ағартқыштардың концентрациясы — бәрі массалық үлеспен сипатталады.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page2" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Карточкалар</h2>
+          <p class="sub">Төмендегі анықтамаларды тиісті ұяшыққа апарыңыз.</p>
+          <div class="drag-bank" id="dragBank"></div>
+        </div>
+        <div class="card">
+          <h2>Сәйкестендіру ұяшықтары</h2>
+          <div class="drop-list" id="dropAreas"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn" onclick="checkMatch()">Тексеру</button>
+            <button class="btn" style="background:#475569" onclick="resetMatch()">Қайта бастау</button>
+          </div>
+          <div class="summary" id="matchSummary">Барлық ұғымдарды дұрыс сәйкестендіріңіз.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page3" class="page">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;">
+          <div>
+            <h2>Күрделі деңгейдегі тест</h2>
+            <p class="sub">10 сұрақ. Жауап берген сайын прогресс өзгереді.</p>
+          </div>
+          <div>
+            <button class="btn" onclick="gradeTest()">Нәтижені шығару</button>
+            <button class="btn" style="background:#475569" onclick="renderTest()">Қайта бастау</button>
+          </div>
+        </div>
+        <div class="progress"><div class="bar" id="testBar"></div></div>
+        <div id="testContainer"></div>
+        <div class="summary" id="testSummary">Жауаптарды таңдаңыз.</div>
+      </div>
+    </section>
+
+    <section id="page4" class="page">
+      <div class="race-layout">
+        <div class="card">
+          <h2>Бәйге — топтық жарыс</h2>
+          <p class="sub">Екі топ бір сұраққа жарысып жауап береді. Дұрыс жауап берген жақтың аты алға жылжиды.</p>
+
+          <div class="race-box">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+              <div><strong id="raceRoundLabel">Кезең: 0 / 7</strong></div>
+              <div class="sub" id="raceQuestionText">Ойынды бастау үшін батырманы басыңыз.</div>
+            </div>
+            <div class="race-track" style="margin-top:12px;">
+              <div class="track-line t1"></div>
+              <div class="track-line t2"></div>
+              <div class="finish"></div>
+              <div class="horse a" id="horseA">🏇</div>
+              <div class="horse b" id="horseB">🏇</div>
+            </div>
+            <div class="race-answers" id="raceAnswers"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Нәтиже панелі</h2>
+          <div class="stat-grid">
+            <div class="mini">
+              <div class="num" id="scoreA">0</div>
+              <div class="sub">Сол жақ ұпайы</div>
+            </div>
+            <div class="mini">
+              <div class="num" id="scoreB">0</div>
+              <div class="sub">Оң жақ ұпайы</div>
+            </div>
+          </div>
+
+          <div class="race-box">
+            <h3>Жылдамдық батырмалары</h3>
+            <button class="race-btn" id="teamAAnswerBtn" onclick="lockTeamChoice('A')" disabled style="display:block;width:100%;margin-bottom:10px;">Сол жақ жауап береді</button>
+            <button class="race-btn" id="teamBAnswerBtn" onclick="lockTeamChoice('B')" disabled style="display:block;width:100%;background:#4f46e5;">Оң жақ жауап береді</button>
+            <p class="sub" id="teamAState">Сол жақ: күту</p>
+            <p class="sub" id="teamBState">Оң жақ: күту</p>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn" onclick="startRace()">Ойынды бастау</button>
+            <button class="btn" style="background:#f59e0b;color:#382600" onclick="nextRaceRoundManual()">Келесі сұрақ</button>
+            <button class="btn" style="background:#dc2626" onclick="resetRace()">Қайта бастау</button>
+          </div>
+
+          <div class="summary" id="raceSummary">Жеңімпаз ойын барысында анықталады.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function showPage(id, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    // Carousel
+    const slides = [
+      'slides/slide-1.png',
+      'slides/slide-2.png',
+      'slides/slide-3.png',
+      'slides/slide-4.png',
+      'slides/slide-5.png',
+      'slides/slide-6.png',
+      'slides/slide-7.png'
+    ];
+    let currentSlide = 0;
+    function showSlide(index) {
+      if (index < 0) index = slides.length - 1;
+      if (index >= slides.length) index = 0;
+      currentSlide = index;
+      document.getElementById('mainSlide').src = slides[index];
+      document.getElementById('slideTitle').textContent = `Слайд ${index + 1} / ${slides.length}`;
+      document.querySelectorAll('.thumb').forEach((img, i) => img.classList.toggle('active', i === index));
+    }
+    function prevSlide() { showSlide(currentSlide - 1); }
+    function nextSlide() { showSlide(currentSlide + 1); }
+
+    // Match
+    const matchPairs = [
+      ['Массалық үлес', 'Еріген зат массасының ерітінді массасына қатынасы'],
+      ['Ерітінді массасы', 'Еріген зат пен еріткіш массаларының қосындысы'],
+      ['10%-дық ерітінді', '100 г ерітіндіде 10 г еріген зат бар'],
+      ['m(зат)', 'Еріген заттың массасы'],
+      ['ω формуласы', 'ω = m(зат) / m(ерітінді) × 100%']
+    ];
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function renderMatch() {
+      const bank = document.getElementById('dragBank');
+      const areas = document.getElementById('dropAreas');
+      bank.innerHTML = '';
+      areas.innerHTML = '';
+
+      shuffle(matchPairs.map(p => p[1])).forEach((text, i) => {
+        const item = document.createElement('div');
+        item.className = 'drag-item';
+        item.draggable = true;
+        item.id = 'dragItem' + i;
+        item.dataset.value = text;
+        item.textContent = text;
+        item.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', item.dataset.value);
+        });
+        bank.appendChild(item);
+      });
+
+      matchPairs.forEach((pair, i) => {
+        const box = document.createElement('div');
+        box.className = 'match-box';
+        box.innerHTML = `<strong>${i+1}. ${pair[0]}</strong><div class="drop-zone" data-answer="${pair[1]}">Осында апарыңыз</div>`;
+        areas.appendChild(box);
+      });
+
+      document.querySelectorAll('.drop-zone').forEach(zone => {
+        zone.addEventListener('dragover', e => e.preventDefault());
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          const value = e.dataTransfer.getData('text/plain');
+          zone.textContent = value;
+          zone.dataset.chosen = value;
+        });
+      });
+      document.getElementById('matchSummary').textContent = 'Барлық ұғымдарды дұрыс сәйкестендіріңіз.';
+    }
+
+    function checkMatch() {
+      let score = 0;
+      document.querySelectorAll('.drop-zone').forEach(zone => {
+        if (zone.dataset.chosen === zone.dataset.answer) {
+          score++;
+          zone.style.borderColor = '#16a34a';
+          zone.style.background = '#dcfce7';
+        } else {
+          zone.style.borderColor = '#dc2626';
+          zone.style.background = '#fee2e2';
+        }
+      });
+      document.getElementById('matchSummary').innerHTML = `<strong>Нәтиже:</strong> ${score} / ${matchPairs.length}`;
+    }
+
+    function resetMatch() {
+      renderMatch();
+    }
+
+    // Test
+    const testQuestions = [
+      {
+        q:'200 г ерітіндіде 30 г тұз еріген. Тұздың массалық үлесі неше пайыз?',
+        options:['10%','15%','20%','25%'],
+        correct:1, explain:'ω=(30/200)×100%=15%'
+      },
+      {
+        q:'8%-дық ерітінді алу үшін 25 г еріген зат қолданылды. Ерітіндінің жалпы массасы қандай?',
+        options:['200 г','250 г','312.5 г','400 г'],
+        correct:2, explain:'m(ерітінді)=25×100/8=312.5 г'
+      },
+      {
+        q:'500 г 12%-дық ерітіндідегі еріген зат массасы қандай?',
+        options:['50 г','60 г','70 г','80 г'],
+        correct:1, explain:'m(зат)=500×12/100=60 г'
+      },
+      {
+        q:'Егер ерітіндіге су қосылса, еріген зат массасы өзгермесе, массалық үлес қалай өзгереді?',
+        options:['Артады','Кемиді','Өзгермейді','Алдымен артады, кейін кемиді'],
+        correct:1, explain:'Ерітінді массасы өседі, ал еріген зат массасы тұрақты қалады.'
+      },
+      {
+        q:'150 г суға 50 г қант ерітілді. Ерітіндінің массасы қандай?',
+        options:['150 г','175 г','200 г','250 г'],
+        correct:2, explain:'m(ерітінді)=150+50=200 г'
+      },
+      {
+        q:'25%-дық ерітіндіде 40 г еріген зат бар. Ерітіндінің массасы қандай?',
+        options:['100 г','120 г','140 г','160 г'],
+        correct:3, explain:'m(ерітінді)=40×100/25=160 г'
+      },
+      {
+        q:'300 г ерітіндіде 18 г еріген зат болса, массалық үлесі неше пайыз?',
+        options:['4%','5%','6%','8%'],
+        correct:2, explain:'ω=(18/300)×100%=6%'
+      },
+      {
+        q:'100 г 15%-дық ерітіндіге тағы 20 г су қосылды. Жаңа массалық үлес шамамен қанша болады?',
+        options:['10%','12.5%','15%','18%'],
+        correct:1, explain:'Алғашқы еріген зат 15 г. Жаңа масса 120 г. ω=(15/120)×100%=12.5%'
+      },
+      {
+        q:'Қай өрнек еріген заттың массасын дұрыс табады?',
+        options:['m(зат)=ω/m(ерітінді)','m(зат)=m(ерітінді)/ω','m(зат)=ω×m(ерітінді)/100%','m(зат)=100×ω×m(ерітінді)'],
+        correct:2, explain:'Пайызбен берілген массалық үлес үшін осы формула қолданылады.'
+      },
+      {
+        q:'Массалық үлес тақырыбындағы ең дұрыс қорытынды қайсы?',
+        options:['Ол тек газдарға қолданылады','Ол ерітінді құрамын сандық сипаттайды','Ол тек еріткіш массасын көрсетеді','Ол тек температураны көрсетеді'],
+        correct:1, explain:'Массалық үлес ерітінді құрамын сандық түрде сипаттайды.'
+      }
+    ];
+
+    function renderTest() {
+      const c = document.getElementById('testContainer');
+      c.innerHTML = '';
+      testQuestions.forEach((q, i) => {
+        const box = document.createElement('div');
+        box.className = 'test-q';
+        box.innerHTML = `
+          <h3>${i+1}. ${q.q}</h3>
+          ${q.options.map((opt, idx) => `
+            <label class="option">
+              <input type="radio" name="tq${i}" value="${idx}" onchange="updateTestBar()">
+              ${opt}
+            </label>
+          `).join('')}
+          <div id="texp${i}" class="sub" style="display:none;margin-top:10px;"></div>
+        `;
+        c.appendChild(box);
+      });
+      document.getElementById('testSummary').textContent = 'Жауаптарды таңдаңыз.';
+      updateTestBar();
+    }
+
+    function updateTestBar() {
+      const answered = testQuestions.filter((_, i) => document.querySelector(`input[name="tq${i}"]:checked`)).length;
+      document.getElementById('testBar').style.width = Math.round(answered / testQuestions.length * 100) + '%';
+    }
+
+    function gradeTest() {
+      let score = 0;
+      testQuestions.forEach((q, i) => {
+        const chosen = document.querySelector(`input[name="tq${i}"]:checked`);
+        const exp = document.getElementById('texp' + i);
+        exp.style.display = 'block';
+        if (chosen && Number(chosen.value) === q.correct) {
+          score++;
+          exp.innerHTML = `<span class="tag-ok">✅ Дұрыс.</span> ${q.explain}`;
+        } else {
+          exp.innerHTML = `<span class="tag-bad">❌ Қате.</span> Дұрыс жауап: <strong>${q.options[q.correct]}</strong>. ${q.explain}`;
+        }
+      });
+      let level = 'Қайталау керек';
+      if (score >= 9) level = 'Өте жоғары деңгей';
+      else if (score >= 7) level = 'Жақсы деңгей';
+      else if (score >= 5) level = 'Орташа деңгей';
+      document.getElementById('testSummary').innerHTML = `<strong>Нәтиже:</strong> ${score} / ${testQuestions.length}<br><strong>Бағалау:</strong> ${level}`;
+      updateTestBar();
+    }
+
+    // Race game
+    const raceQuestions = [
+      {
+        q:'200 г ерітіндіде 20 г тұз болса, массалық үлес неше пайыз?',
+        answers:['5%','10%','15%','20%'],
+        correct:1,
+        explain:'ω=(20/200)×100%=10%'
+      },
+      {
+        q:'100 г ерітіндіде 8 г еріген зат болса, бұл қандай пайыздық ерітінді?',
+        answers:['4%','6%','8%','10%'],
+        correct:2,
+        explain:'ω=8%'
+      },
+      {
+        q:'250 г ерітіндіде 25 г еріген зат бар. Массалық үлесі:',
+        answers:['5%','10%','12%','15%'],
+        correct:1,
+        explain:'ω=(25/250)×100%=10%'
+      },
+      {
+        q:'10%-дық 300 г ерітіндіде еріген зат массасы неше грамм?',
+        answers:['10 г','20 г','30 г','40 г'],
+        correct:2,
+        explain:'m=300×10/100=30 г'
+      },
+      {
+        q:'40 г еріген зат 200 г ерітіндіде болса, массалық үлес:',
+        answers:['10%','15%','20%','25%'],
+        correct:2,
+        explain:'ω=(40/200)×100%=20%'
+      },
+      {
+        q:'150 г ерітіндідегі 15 г заттың массалық үлесі:',
+        answers:['5%','10%','12%','15%'],
+        correct:1,
+        explain:'ω=10%'
+      },
+      {
+        q:'500 г ерітіндіде 50 г еріген зат болса:',
+        answers:['5%','8%','10%','12%'],
+        correct:2,
+        explain:'ω=(50/500)×100%=10%'
+      }
+    ];
+
+    let raceRound = -1, scoreA = 0, scoreB = 0, posA = 12, posB = 12;
+    let currentCorrect = null, currentResolved = false, lockA = false, lockB = false;
+    let responseA = null, responseB = null;
+
+    function updateHorses() {
+      document.getElementById('horseA').style.left = posA + 'px';
+      document.getElementById('horseB').style.left = posB + 'px';
+      document.getElementById('scoreA').textContent = scoreA;
+      document.getElementById('scoreB').textContent = scoreB;
+    }
+
+    function startRace() {
+      raceRound = -1;
+      scoreA = 0; scoreB = 0;
+      posA = 12; posB = 12;
+      updateHorses();
+      document.getElementById('raceSummary').textContent = 'Ойын басталды.';
+      nextRaceRound();
+    }
+
+    function resetRace() {
+      raceRound = -1;
+      scoreA = 0; scoreB = 0;
+      posA = 12; posB = 12;
+      updateHorses();
+      document.getElementById('raceRoundLabel').textContent = 'Кезең: 0 / 7';
+      document.getElementById('raceQuestionText').textContent = 'Ойынды бастау үшін батырманы басыңыз.';
+      document.getElementById('raceAnswers').innerHTML = '';
+      document.getElementById('raceSummary').textContent = 'Жеңімпаз ойын барысында анықталады.';
+      document.getElementById('teamAAnswerBtn').disabled = true;
+      document.getElementById('teamBAnswerBtn').disabled = true;
+      document.getElementById('teamAState').textContent = 'Сол жақ: күту';
+      document.getElementById('teamBState').textContent = 'Оң жақ: күту';
+    }
+
+    function nextRaceRoundManual() {
+      if (raceRound === -1) return startRace();
+      if (!currentResolved) {
+        document.getElementById('raceSummary').textContent = 'Алдымен ағымдағы сұрақ аяқталуы керек.';
+        return;
+      }
+      nextRaceRound();
+    }
+
+    function nextRaceRound() {
+      raceRound++;
+      if (raceRound >= raceQuestions.length) return finishRace();
+      const item = raceQuestions[raceRound];
+      currentCorrect = item.correct;
+      currentResolved = false;
+      lockA = false; lockB = false;
+      responseA = null; responseB = null;
+
+      document.getElementById('raceRoundLabel').textContent = `Кезең: ${raceRound + 1} / ${raceQuestions.length}`;
+      document.getElementById('raceQuestionText').textContent = item.q;
+      document.getElementById('teamAAnswerBtn').disabled = false;
+      document.getElementById('teamBAnswerBtn').disabled = false;
+      document.getElementById('teamAState').textContent = 'Сол жақ: дайын';
+      document.getElementById('teamBState').textContent = 'Оң жақ: дайын';
+
+      const colors = ['c1','c2','c3','c4'];
+      document.getElementById('raceAnswers').innerHTML = item.answers.map((ans, idx) => `
+        <button class="race-answer ${colors[idx]}" onclick="selectRaceAnswer(${idx})">${ans}</button>
+      `).join('');
+      document.getElementById('raceSummary').textContent = 'Қай жақ бірінші батырманы басып, дұрыс жауапты таңдаса, аты алға шығады.';
+    }
+
+    function lockTeamChoice(team) {
+      if (currentResolved) return;
+      if (team === 'A' && !lockA) {
+        lockA = true;
+        document.getElementById('teamAState').textContent = 'Сол жақ: таңдады';
+      }
+      if (team === 'B' && !lockB) {
+        lockB = true;
+        document.getElementById('teamBState').textContent = 'Оң жақ: таңдады';
+      }
+    }
+
+    function selectRaceAnswer(index) {
+      if (currentResolved) return;
+      if (!lockA && !lockB) {
+        document.getElementById('raceSummary').textContent = 'Алдымен жақтардың бірі жауап береді батырмасын басуы керек.';
+        return;
+      }
+      if (lockA && responseA === null) responseA = index;
+      if (lockB && responseB === null) responseB = index;
+
+      const item = raceQuestions[raceRound];
+      let winner = 'none';
+      if (responseA === currentCorrect && responseB === currentCorrect) winner = 'A';
+      else if (responseA === currentCorrect) winner = 'A';
+      else if (responseB === currentCorrect) winner = 'B';
+
+      currentResolved = true;
+      document.getElementById('teamAAnswerBtn').disabled = true;
+      document.getElementById('teamBAnswerBtn').disabled = true;
+
+      if (winner === 'A') {
+        scoreA++;
+        posA = Math.min(520, posA + 70);
+        document.getElementById('raceSummary').innerHTML = `Сол жақ ұтты. Дұрыс жауап: <strong>${item.answers[item.correct]}</strong>. ${item.explain}`;
+      } else if (winner === 'B') {
+        scoreB++;
+        posB = Math.min(520, posB + 70);
+        document.getElementById('raceSummary').innerHTML = `Оң жақ ұтты. Дұрыс жауап: <strong>${item.answers[item.correct]}</strong>. ${item.explain}`;
+      } else {
+        document.getElementById('raceSummary').innerHTML = `Екі жақ та қате жауап берді. Дұрыс жауап: <strong>${item.answers[item.correct]}</strong>. ${item.explain}`;
+      }
+      updateHorses();
+
+      if (posA >= 520 || posB >= 520 || raceRound === raceQuestions.length - 1) finishRace();
+    }
+
+    function finishRace() {
+      document.getElementById('teamAAnswerBtn').disabled = true;
+      document.getElementById('teamBAnswerBtn').disabled = true;
+      if (scoreA > scoreB) {
+        document.getElementById('raceSummary').innerHTML += '<br><strong>🏆 Жеңімпаз: сол жақ.</strong>';
+      } else if (scoreB > scoreA) {
+        document.getElementById('raceSummary').innerHTML += '<br><strong>🏆 Жеңімпаз: оң жақ.</strong>';
+      } else {
+        document.getElementById('raceSummary').innerHTML += '<br><strong>🤝 Нәтиже тең.</strong>';
+      }
+    }
+
+    showSlide(0);
+    renderMatch();
+    renderTest();
+    updateHorses();
+  </script>
+</body>
+</html>
